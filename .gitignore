@@ -1,0 +1,13 @@
+```text
+# Node 모듈
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+
+# 환경변수 및 보안 파일
+.env
+docker-compose.yml
+
+# 빌드 결과물
+dist/
+build/
