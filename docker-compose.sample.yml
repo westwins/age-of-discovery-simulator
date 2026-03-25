@@ -1,0 +1,56 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: silver_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: <YOUR_ROOT_PASSWORD>
+      MYSQL_DATABASE: silverdb
+      MYSQL_USER: silveruser
+      MYSQL_PASSWORD: <YOUR_DB_PASSWORD>
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - silver_network
+
+  backend:
+    build: ./backend
+    container_name: silver_backend
+    restart: unless-stopped
+    environment:
+      - DB_HOST=db
+      - DB_USER=silveruser
+      - DB_PASSWORD=<YOUR_DB_PASSWORD>
+      - DB_NAME=silverdb
+      - PORT=5000
+    depends_on:
+      - db
+    networks:
+      - silver_network
+      - npm_default
+    volumes:
+      - ./backend:/usr/src/app
+      - /usr/src/app/node_modules
+
+  frontend:
+    build: ./frontend
+    container_name: silver_frontend
+    restart: unless-stopped
+    environment:
+      - CHOKIDAR_USEPOLLING=true # ARM 환경 파일 동기화 버그 방지
+    networks:
+      - silver_network
+      - npm_default
+    volumes:
+      - ./frontend:/usr/src/app
+      - /usr/src/app/node_modules
+
+volumes:
+  db_data:
+
+networks:
+  silver_network:
+    driver: bridge
+  npm_default:
+    external: true
